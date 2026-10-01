@@ -87,6 +87,7 @@ E2FSPROGS_INSTALL_TARGET_OPTS = \
 
 # Package does not build in parallel due to improper make rules
 define HOST_E2FSPROGS_INSTALL_CMDS
+	mkdir -p $(HOST_DIR)/etc $(HOST_DIR)/lib/pkgconfig $(HOST_DIR)/include/et $(HOST_DIR)/include/ss $(HOST_DIR)/include/e2p $(HOST_DIR)/include/uuid $(HOST_DIR)/include/ext2fs $(HOST_DIR)/include/blkid $(HOST_DIR)/share/et $(HOST_DIR)/share/ss $(HOST_DIR)/share/info $(HOST_DIR)/share/man/man1 $(HOST_DIR)/share/man/man3 $(HOST_DIR)/share/man/man5 $(HOST_DIR)/share/man/man8 $(HOST_DIR)/lib $(HOST_DIR)/sbin $(HOST_DIR)/bin
 	$(HOST_MAKE_ENV) $(MAKE1) -C $(@D) install install-libs
 endef
 

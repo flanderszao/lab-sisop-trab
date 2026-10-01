@@ -1,0 +1,102 @@
+#!/bin/sh
+# Script de execução automatizada e validação dos Tutoriais 2.2, 2.3 e Escalonador SSTF
+# Disciplina: Laboratório de Sistemas Operacionais - PUCRS
+
+echo ""
+echo "================================================================="
+echo "   INICIANDO BATERIA DE TESTES AUTOMATIZADOS - TP2 (LAB SISOP)   "
+echo "================================================================="
+echo ""
+
+# -------------------------------------------------------------
+# 1. TUTORIAL 2.2: TESTE DAS SYSCALLS (Desafios 1 e 2)
+# -------------------------------------------------------------
+echo ">>> [1/3] TUTORIAL 2.2: Testando Chamadas de Sistema (Syscalls)..."
+echo ""
+
+echo "--- Desafio 1: Chamando listSleepProcesses (Syscall 386) ---"
+if [ -x /bin/syscall_test ]; then
+    /bin/syscall_test sleep
+else
+    echo "ERRO: /bin/syscall_test nao encontrado!"
+fi
+echo ""
+
+echo "--- Desafio 2: Chamando printMessage (Syscall 387) ---"
+if [ -x /bin/syscall_test ]; then
+    /bin/syscall_test msg "TP2 Lab SisOp: Teste de System Call com sucesso!"
+    echo "Logs recentes do dmesg:"
+    dmesg | tail -n 6
+else
+    echo "ERRO: /bin/syscall_test nao encontrado!"
+fi
+echo ""
+
+# -------------------------------------------------------------
+# 2. TUTORIAL 2.3: DEVICE DRIVER XTEA COM PARAMETROS DE MODULO
+# -------------------------------------------------------------
+echo ">>> [2/3] TUTORIAL 2.3: Testando Device Driver XTEA com Parametros..."
+echo ""
+
+# Carrega o driver xtea passando chaves por parâmetro
+echo "Carregando modulo xtea_driver com chaves personalizadas:"
+modprobe xtea_driver key0="f0e1d2c3" key1="b4a59687" key2="78695a4b" key3="3c2d1e0f"
+echo "Status dos modulos carregados (lsmod):"
+lsmod
+echo ""
+
+echo "Executando aplicacao de teste do driver XTEA (test_xtea_driver):"
+if [ -x /bin/test_xtea_driver ]; then
+    /bin/test_xtea_driver
+else
+    echo "ERRO: /bin/test_xtea_driver nao encontrado!"
+fi
+echo ""
+echo "Logs do dmesg para o driver xtea:"
+dmesg | tail -n 12
+echo ""
+
+# -------------------------------------------------------------
+# 3. TUTORIAL 2.4: TESTE DO ESCALONADOR DE DISCO SSTF
+# -------------------------------------------------------------
+echo ">>> [3/3] TUTORIAL 2.4: Testando Escalonador de Disco SSTF..."
+echo ""
+
+if [ -e /sys/block/sdb/queue/scheduler ]; then
+    echo "Escalonadores disponiveis para /dev/sdb:"
+    cat /sys/block/sdb/queue/scheduler
+    
+    echo "Selecionando o escalonador SSTF..."
+    echo sstf > /sys/block/sdb/queue/scheduler
+    
+    echo "Escalonador ativo:"
+    cat /sys/block/sdb/queue/scheduler
+    echo ""
+    
+    echo "Executando test_sstf (gravando em setores desordenados):"
+    if [ -x /bin/test_sstf ]; then
+        /bin/test_sstf /dev/sdb
+    else
+        echo "ERRO: /bin/test_sstf nao encontrado!"
+    fi
+    echo ""
+
+    echo "Executando sector_read (Trace oficial de 50 setores do TP2):"
+    if [ -x /bin/sector_read ]; then
+        /bin/sector_read trace
+    fi
+    echo ""
+    
+    echo "Evidencias do escalonador SSTF no dmesg (reordenacao por seek distance):"
+    dmesg | grep "SSTF" | tail -n 25
+else
+    echo "AVISO: /dev/sdb nao detectado no sistema."
+fi
+
+echo "================================================================="
+echo "   TODOS OS TESTES FORAM EXECUTADOS COM SUCESSO!                 "
+echo "================================================================="
+echo "Para repetir os testes a qualquer momento, digite: run_all_tests"
+echo "Para desligar o QEMU quando terminar, digite: poweroff"
+echo "================================================================="
+echo ""

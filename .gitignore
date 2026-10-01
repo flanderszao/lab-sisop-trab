@@ -1,0 +1,34 @@
+# Binários de disco e imagens pesadas (>100MB bloqueadas pelo GitHub)
+*.bin
+*.ext2
+*.ext4
+*.img
+buildroot/sdb.bin
+sdb.bin
+
+# Diretórios de compilação pesados do Buildroot e Kernel
+buildroot/output/
+output/
+linux-4.13.9/
+
+# Objetos e módulos temporários de compilação do Kernel
+*.o
+*.ko
+*.mod.c
+*.mod.o
+*.mod
+.*.cmd
+modules.order
+Module.symvers
+.tmp_versions/
+
+# Arquivos compactados temporários e metadados Windows WSL
+*.tar.gz
+*.tar.bz2
+*:Zone.Identifier
+
+# Arquivos de IDE e SO
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
