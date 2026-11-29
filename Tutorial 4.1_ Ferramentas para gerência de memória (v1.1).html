@@ -1,0 +1,728 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD HTML 4.0 Transitional//EN">
+<!-- saved from url=(0097)https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+<meta name="generator" content="http://txt2tags.org">
+
+<link rel="stylesheet" type="text/css" href="./Tutorial 4.1_ Ferramentas para gerência de memória (v1.1)_files/tutorial.css">
+<title>Tutorial 4.1: Ferramentas para gerência de memória (v1.1)</title>
+</head><body bgcolor="white" text="black">
+<center>
+<h1>Tutorial 4.1: Ferramentas para gerência de memória (v1.1)</h1>
+</center>
+
+<p></p>
+<hr noshade="" size="1">
+<p></p>
+
+  <ol>
+  <li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc1">Objetivo</a>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc2">free</a>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc3">/proc/meminfo</a>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc4">vmstat</a>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc5">top e htop</a>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc6">Gerência de memória no kernel</a>
+    <ul>
+    <li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc7">6.1. Páginas e alocação de memória</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc8">6.2. Sistema buddy</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc9">6.3. __get_free_page / __get_free_pages</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc10">6.4. kmalloc</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc11">6.5. vmalloc</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc12">6.6. Slab cache</a>
+    </li></ul>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc13">Overcommit e OOM</a>
+    <ul>
+    <li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc14">7.1. Estressando o sistema de alocação</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc15">7.2. Desligando overcommit</a>
+    </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc16">7.3. Estouro de pilha</a>
+    </li></ul>
+  </li><li><a href="https://moodle.pucrs.br/pluginfile.php/6111055/mod_resource/content/3/4.1%20-%20memory_tools.html#toc17">Atividade</a>
+  </li></ol>
+
+<p></p>
+<hr noshade="" size="1">
+<p></p>
+
+<a name="toc1"></a>
+<h1>1. Objetivo</h1>
+
+<p>
+Este tutorial tem o objetivo de explicar os principais meios de verificar o uso e configurar a gerência de memória no Linux. Leia este tutorial e utilize as ferramentas sugeridas para
+verificar os parâmetros de memória em seu sistema.
+</p>
+
+<a name="toc2"></a>
+<h1>2. free</h1>
+
+<p>
+O comando <i>free</i> é o meio mais simples de verificar o uso de memória no Linux. Abaixo um rápido exemplo:
+</p>
+
+<pre>  $ free -m
+                total        used        free      shared  buff/cache   available
+  Mem:           7888        3772         234         602        3881        3215
+  Swap:          8091         153        7938
+</pre>
+
+<p>
+A opção <i>m</i> mostra todos os dados em MBs. Abaixo, o significado de cada uma das colunas:
+</p>
+
+<ul>
+<li><i>total</i>: Total de memória instalada no sistema.
+</li><li><i>used</i>: Memória usada durante pelo sistema.
+</li><li><i>free</i>: Memória livre.
+</li><li><i>shared</i>: Memória compartilhada no sistema.
+</li><li><i>buff/cache</i>: Memória usada como buffer ou cache do sistema.
+</li><li><i>available</i>: Memória disponível para novas aplicações, sem considerar <i>swapping</i>. Considera a memória que será liberada com esvaziamento de buffers e caches.
+<p></p>
+A última linha é a memória usada para <i>swap</i>. Neste caso, a quantidade de área de <i>swap</i> disponível e usada no disco (partição de <i>swap</i>).
+</li></ul>
+
+<a name="toc3"></a>
+<h1>3. /proc/meminfo</h1>
+
+<p>
+Outra maneira de verificar parâmetros relativos a memória é através do pseudo-arquivo <i>/proc/meminfo</i>. Apesar de algumas informações serem as mesmas exibidas pelo comando <i>free</i>,
+<i>meminfo</i> exibe informações detalhadas sobre o uso de memória no sistema. Contudo, dependendo da distribuição Linux usada e da versão de Kernel, o conteúdo apresentado pode mudar significativamente.
+</p>
+<p>
+Todos os campos são exibidos em kilobytes.
+</p>
+
+<pre>  $ cat /proc/meminfo
+  MemTotal:        8077596 kB
+  MemFree:          242772 kB
+  MemAvailable:    3295712 kB
+  Buffers:         1158660 kB
+  Cached:          2560124 kB
+  SwapCached:          176 kB
+  Active:          5252532 kB
+  Inactive:        2103640 kB
+  Active(anon):    2859560 kB
+  Inactive(anon):  1389396 kB
+  Active(file):    2392972 kB
+  Inactive(file):   714244 kB
+  Unevictable:          96 kB
+  Mlocked:              96 kB
+  SwapTotal:       8286204 kB
+  SwapFree:        8128652 kB
+  Dirty:               592 kB
+  Writeback:             0 kB
+  AnonPages:       3637348 kB
+  Mapped:           624064 kB
+  Shmem:            611564 kB
+  Slab:             308664 kB
+  SReclaimable:     250504 kB
+  SUnreclaim:        58160 kB
+  KernelStack:       13120 kB
+  PageTables:        73172 kB
+  NFS_Unstable:          0 kB
+  Bounce:                0 kB
+  WritebackTmp:          0 kB
+  CommitLimit:    12325000 kB
+  Committed_AS:   12336052 kB
+  VmallocTotal:   34359738367 kB
+  VmallocUsed:           0 kB
+  VmallocChunk:          0 kB
+  HardwareCorrupted:     0 kB
+  AnonHugePages:     67584 kB
+  ShmemHugePages:        0 kB
+  ShmemPmdMapped:        0 kB
+  HugePages_Total:       0
+  HugePages_Free:        0
+  HugePages_Rsvd:        0
+  HugePages_Surp:        0
+  Hugepagesize:       2048 kB
+  DirectMap4k:     1059876 kB
+  DirectMap2M:     7227392 kB
+  DirectMap1G:           0 kB
+</pre>
+
+<p>
+A seguir, a descrição de alguns destes parâmetros:
+</p>
+
+<ul>
+<li><i>MemTotal</i>: Total de memória RAM.
+</li><li><i>MemFree</i>: Memória RAM não utilizada pelo sistema.
+</li><li><i>Buffers</i>: Memória RAM usada para buffers de arquivos.
+</li><li><i>Cached</i>: Quantidade de memória RAM usada como cache.
+</li><li><i>SwapCached</i>: Área de <i>swap</i> usado como memória cache.
+</li><li><i>Active</i>: Quantidade de memória em buffer ou cache ativa, ou seja, memória que foi usada recentemente.
+</li><li><i>Inactive</i>: Memória em buffers ou cache que inativa, ou seja, não foi usada recentemente e pode ser liberara.
+</li><li><i>SwapTotal</i>: Total de <i>swap</i> disponível no sistema.
+</li><li><i>SwapFree</i>: Total de <i>swap</i> livre.
+</li><li><i>Dirty</i>: Memória esperando para ser escrita no disco.
+</li><li><i>Writeback</i>: Quantidade de memória sendo ativamente escrita no disco.
+</li><li><i>Mapped</i>: Memória usada para mapear dispositivos, arquivos ou bibliotecas usando a chamada <i>mmap</i>.
+</li><li><i>Slab</i>: Memória usada pelo kernel para alocar estruturas de dados para seu próprio uso.
+</li><li><i>Commited_AS</i>: Memória necessária estimada, no pior caso, para completar o workload atual, incluindo área de swap.
+</li><li><i>PageTables</i>: O total de memória dedicada para o nível mais baixo das tabelas de páginas.
+</li><li><i>HugePages_Total</i>: Número total de <i>hugepages</i> no sistema. Somente disponível nas arquiteturas x86, Itanium, e AMD64.
+</li><li><i>HugePages_Free</i>: O número total de hugepages disponíveis no sistema.
+</li><li><i>Hugepagesize</i>: O tamanho de cada hugepage.
+</li></ul>
+
+<a name="toc4"></a>
+<h1>4. vmstat</h1>
+
+<p>
+Utilize o comando <i>vmstat -s</i> para obter informações sobre o uso da memória do sistema. Além de informações sobre memória ele informa estatísticas sobre interrupções e quantidade de páginas movidas
+para <i>swap</i>, assim como, a quantidade total de forks ocorridos no sistema. As informações são obtidas dos pseudo-arquivos: <i>/proc/meminfo</i>, <i>/proc/stat</i> e <i>/proc/*/stat</i>.
+</p>
+
+<pre>  $ vmstat -s
+        8077596 K total memory
+        3862856 K used memory
+        5250104 K active memory
+        2107780 K inactive memory
+         241244 K free memory
+        1158740 K buffer memory
+        2814756 K swap cache
+        8286204 K total swap
+         157552 K used swap
+        8128652 K free swap
+       19341680 non-nice user cpu ticks
+          57070 nice user cpu ticks
+        5756857 system cpu ticks
+     1589771125 idle cpu ticks
+        7300388 IO-wait cpu ticks
+              0 IRQ cpu ticks
+         293500 softirq cpu ticks
+              0 stolen cpu ticks
+      114418309 pages paged in
+      280483425 pages paged out
+            219 pages swapped in
+          54523 pages swapped out
+     1466616831 interrupts
+      460667823 CPU context switches
+     1525280821 boot time
+        1236692 forks
+</pre>
+
+<a name="toc5"></a>
+<h1>5. top e htop</h1>
+
+<p>
+Estas ferramentas fornecem informações específicas de cada processo.
+</p>
+
+<pre>  $ top
+  
+  top - 15:50:00 up 47 days,  1:42,  1 user,  load average: 0.15, 0.18, 0.10
+  Tasks: 232 total,   1 running, 231 sleeping,   0 stopped,   0 zombie
+  %Cpu(s):  0.3 us,  0.0 sy,  0.0 ni, 99.6 id,  0.1 wa,  0.0 hi,  0.0 si,  0.0 st
+  KiB Mem :  8077596 total,   249560 free,  3863684 used,  3964352 buff/cache
+  KiB Swap:  8286204 total,  8128652 free,   157552 used.  3303400 avail Mem
+  
+    PID USER      PR  NI    VIRT    RES    SHR S  %CPU %MEM     TIME+ COMMAND
+  25724 root      20   0  686820 131728  17280 S   3.0  1.6 203:05.71 qemu-syste+
+    921 root      20   0  950760 290448 212272 S   1.0  3.6 260:44.05 Xorg
+   1671 sergio    20   0  592292  42992  16752 S   1.0  0.5  10:28.15 xfce4-term+
+   2779 sergio    20   0 1657360 289696  88988 S   0.3  3.6 676:51.09 chromium
+   3317 sergio    20   0 1702904 584820  77788 S   0.3  7.2 510:06.57 chromium
+   5435 sergio    20   0 1275936 116276  68780 S   0.3  1.4   2:50.89 chromium
+  23957 sergio    20   0   45036   3928   3176 R   0.3  0.0   0:00.01 top
+      1 root      20   0  204872   5860   3960 S   0.0  0.1   0:14.67 systemd
+      2 root      20   0       0      0      0 S   0.0  0.0   0:00.88 kthreadd
+      3 root      20   0       0      0      0 S   0.0  0.0   0:25.77 ksoftirqd/0
+      5 root       0 -20       0      0      0 S   0.0  0.0   0:00.00 kworker/0:+
+      7 root      20   0       0      0      0 S   0.0  0.0  11:15.55 rcu_sched
+      8 root      20   0       0      0      0 S   0.0  0.0   0:00.00 rcu_bh
+      9 root      rt   0       0      0      0 S   0.0  0.0   0:00.42 migration/0
+     10 root       0 -20       0      0      0 S   0.0  0.0   0:00.00 lru-add-dr+
+     11 root      rt   0       0      0      0 S   0.0  0.0   0:04.55 watchdog/0
+     12 root      20   0       0      0      0 S   0.0  0.0   0:00.00 cpuhp/0
+</pre>
+
+<p>
+Os campos relacionados a memória são <i>VIRT</i>, <i>RES</i> e <i>SHR</i>. Para melhor compreender a saída dos comandos <i>top</i> e <i>htop</i> é
+necessário dividir a memória  em três grupos, conforme o seu uso, sendo um dos grupos opcional. O primeiro
+grupo é a memória física. O próximo grupo, opcional, é a memória de <i>swap</i>. E por último,
+a memória virtual, com as seguintes metas: abstração, isolamento, compartilhamento e flexibilidade.
+Independente das formas de uso, toda a a memória é manipulada como páginas (tipicamente 4KB), mas
+expressada em número de bytes ou kilobytes. Com isso, conseguimos expressar os diferentes
+usos da memória em um gráfico com quatro quadrantes, relacionando os mecanismos usados
+para criar ou reservar tais áres de memória:
+</p>
+
+<pre>                                       Private | Shared
+                                   1           |          2
+              Anonymous  . stack               |
+                         . malloc()            |
+                         . brk()/sbrk()        | . POSIX shm*
+                         . mmap(PRIVATE, ANON) | . mmap(SHARED, ANON)
+                        -----------------------+----------------------
+                         . mmap(PRIVATE, fd)   | . mmap(SHARED, fd)
+            File-backed  . pgms/shared libs    |
+                                   3           |          4
+  
+</pre>
+
+<p>
+Assim, a memória utilizada por um processo deve ser interpretada da seguinte maneira:
+</p>
+
+<ul>
+<li><i>VIRT</i>: Total de memória virtual reservada, ou seja, toda a memória nos quatro quadrantes. No seu valor está incluida a soma de memória que um processo está utilizando, a quantidade de memória mapeada para si, arquivos em disco que foram mapeados para memória (por exemplo, <i>shared libraries</i>) e a memória compartilhada com outros processos. Em resumo, <i>VIRT</i> significa quanta memória um processo pode acessar no momento atual.
+</li><li><i>RES</i>: Memória física ocupada. Pode envolver páginas alocadas em todos os quadrantes. No seu valor está incluída a quantidade de memória mapeada para molduras, o que indica o quanto de memória física um processo está consumindo. O seu tamanho será sempre menor que o de <i>VIRT</i>, uma vez que a maior parte dos programas dependem de bibliotecas.
+</li><li><i>SHR</i>: Inclui os quadrantes 2 e as shared libraries do quadrante 3. O valor de <i>SHR</i> indica a quantidade de memória <i>VIRT</i> que é compartilhada entre processos ou faz parte de bibliotecas. No caso de bibliotecas, não necessariamente toda ela precisa estar residente. Por exemplo, se um programa utiliza apenas algumas funções de uma biblioteca, toda a biblioteca é mapeada e será contada nos valores de <i>VIRT</i> e <i>SHR</i>, mas apenas as partes da biblioteca contendo as funções sendo utilizadas serão carregadas e contabilizadas em <i>RES</i>.
+</li></ul>
+
+<a name="toc6"></a>
+<h1>6. Gerência de memória no kernel</h1>
+
+<a name="toc7"></a>
+<h2>6.1. Páginas e alocação de memória</h2>
+
+<p>
+A unidade básica de alocação de memória é a página. O tamanho de uma página é definido de acordo com a arquitetura, mas em sistemas Linux tipicamente esse tamanho é 4096 bytes (em alguns casos, 8192 bytes). Usualmente o tamanho da página é determinado pelo hardware: a relação entre endereços virtuais e endereços físicos é dada pelas tabelas de páginas, e quando um endereço virtual é referenciado e este não corresponde (ainda) a um endereço físico (ou seja, não está na RAM), um <i>page fault</i> ocorre e o sistema operacional realiza o seu trabalho.
+</p>
+
+<a name="toc8"></a>
+<h2>6.2. Sistema buddy</h2>
+
+<p>
+O kernel usa um sistema de alocação conhecido como <i>buddy</i> que aloca memória física em tamanhos que são potências de dois. Nesse sistema, a memória é dividida em partições e o tamanho solicitado tenta ser satisfeito com o tamanho mais próximo encontrado.
+</p>
+<p>
+Por exemplo, se uma região pequena é solicitada e apenas uma grande região livre está disponível, a região é dividida em duas (<i>buddies</i>) e isso ocorre repetidamente o que fará com que o desperdício seja no máximo 50%. Quando uma região é liberada, o algoritmo verifica se a região par (<i>buddy</i>) também está livre, assim estas podem ser ligadas contiguamente. O número de regiões livres pode ser visto em <i>/proc/buddyinfo</i> e o código que implementa o sistema pode ser visto nos sources do kernel Linux em <i>mm/page_alloc.c</i>.
+</p>
+
+<a name="toc9"></a>
+<h2>6.3. __get_free_page / __get_free_pages</h2>
+
+<p>
+A rotina <i>get_free_page()</i> retorna um ponteiro para uma nova página trazida com o sistema <i>buddy</i>. <i>get_free_pages()</i> retorna um ponteiro para uma região com um número consecutivo de páginas, solicitadas como um número em potência de dois.
+</p>
+
+<a name="toc10"></a>
+<h2>6.4. kmalloc</h2>
+
+<p>
+A rotina <i>kmalloc()</i> é adequada para a alocação de memória no kernel quando o tamanho for relativamente pequeno (entre 32 bytes e 128K bytes), preferencialmente inferior à 4096 bytes ou uma página. Nas versões atuais do kernel <i>kmalloc()</i> retorna memória de uma <i>slab cache</i> (detalhado adiante), e a limitação do seu tamanho ocorre em função da região necessitar ser contígua (na memória física).
+</p>
+
+<a name="toc11"></a>
+<h2>6.5. vmalloc</h2>
+
+<p>
+A rotina <i>vmalloc()</i> possui um propósito semelhante à <i>kmalloc()</i>, porém esta possui uma chance melhor de alocação de grandes áreas contíguas e é uma chamada que possui um tempo de execução maior. Esta rotina utiliza paginação para criar uma região de memória virtual contígua, porém não necessariamente fisicamente contígua. A alocação de regiões utilizadas por periféricos e controladores de DMA não deve ser feita com essa primitiva e ela também não deve ser usada dentro de código para o tratamento de interrupções.
+</p>
+
+<a name="toc12"></a>
+<h2>6.6. Slab cache</h2>
+
+<p>
+Chamadas a <i>kmalloc()</i> podem ser realizadas para alocação de propósito geral dentro do kernel, porém até 50% do espaço alocado pode ser desperdiçado (devido ao algoritmo <i>buddy</i>). Se certas áreas de memória forem necessárias frequentemente, ou alocadas e desalocadas frequentemente, faz mais sentido alocar <i>pools</i> independentes para cada área. Por exemplo, o kernel Linux possui <i>pools</i> independentes para inodes, dentries e buffers para o sistema de arquivos. Um <i>pool</i> é criado com <i>kmem_cache_create()</i> e a alocação de memória com <i>kmem_cache_alloc()</i> (verifique os fontes em mm/slab_common.c).
+</p>
+<p>
+A alocação de <i>slabs</i> é feita sobre o alocador de baixo nível (alocador <i>buddy</i>) que trabalha com unidades mínimas (páginas) Uma das razões para uma <i>slab cache</i> é que exatamente o tamanho necessário será alocado, o que reduz o desperdício de memória que ocorre com o alocador <i>buddy</i>. Além disso, o processo de alocação e desalocação é mais rápido.
+</p>
+<p>
+Verifique as estatísticas de alocação em <i>/proc/slabinfo</i> (que incluem alocações com <i>kmalloc()</i>) e com o utilitário <i>slabtop</i>.
+</p>
+
+<a name="toc13"></a>
+<h1>7. Overcommit e OOM</h1>
+
+<p>
+Normalmente um programa executando em <i>userspace</i> aloca memória (virtual) com o uso de chamadas malloc(). Se o resultado retornado for NULL, o programa sabe que não há mais memória disponível e pode tomar uma determinada ação. A maior parte dos programas irá imprimir uma mensagem de erro e retornar, limpando eventuais alocações anteriores antes do retorno.
+</p>
+<p>
+Um sistema baseado em Linux irá retornar um endereço virtual para a maior parte das solicitações realizadas mesmo que não exista essa memória disponível fisicamente, na esperança de que os programas solicitam mais memória do que realmente precisam. Se isso for verdade, o sistema pode manter em memória mais programas, o que é algo desejável. Se isso não for verdade, então é necessário que o sistema resolva a situação.
+</p>
+<p>
+Nos casos onde ocorre a falta de memória, o kernel invoca o <i>OOM killer</i>, que irá selecionar um processo e irá terminá-lo. A função <i>select_bad_process()</i> (encontrada em <i>mm/oom_kill.c</i>) é responsável pela escolha de um processo vítima. Basicamente, a função utiliza uma heurística para determinar o quão adequado a eliminação um determinado processo é, considerando seu uso de memória e o tempo que está em execução. Eventualmente um processo do sistema pode ser morto, o que irá derrubá-lo.
+</p>
+
+<a name="toc14"></a>
+<h2>7.1. Estressando o sistema de alocação</h2>
+
+<p>
+Os programas abaixo podem ser utilizados para verificar o comportamento do sistema de alocação de memória do kernel. No primeiro programa, uma determinada quantidade de memória é alocada e não é referenciada.
+</p>
+
+<pre>  #include &lt;stdio.h&gt;
+  #include &lt;stdlib.h&gt;
+  
+  int main (void) {
+          int n = 0;
+  
+          while (1) {
+                  if (malloc(1&lt;&lt;20) == NULL) {
+                          printf("malloc failure after %d MiB\n", n);
+                          return 0;
+                  }
+                  printf ("got %d MiB\n", ++n);
+          }
+  }
+</pre>
+
+<p>
+A execução do programa em uma máquina virtual com 512MB de RAM e 700MB de <i>swap</i>, apresentou a seguinte saída:
+</p>
+
+<pre>  ...
+  got 176946 MiB
+  got 176947 MiB
+  got 176948 MiB
+  got 176949 MiB
+  got 176950 MiB
+  got 176951 MiB
+  got 176952 MiB
+  got 176953 MiB
+  got 176954 MiB
+  got 176955 MiB
+  got 176956 MiB
+  Killed
+</pre>
+
+<p>
+Verificando o que aconteceu com o comando <i>dmesg</i>, nota-se a invocação do <i>OOM killer</i> e a seleção do processo para eliminação:
+</p>
+
+<pre>  [  113.992713] xfce4-terminal invoked oom-killer: gfp_mask=0x201da, order=0, oom_score_adj=0
+  [  113.992716] xfce4-terminal cpuset=/ mems_allowed=0
+  [  113.992720] CPU: 0 PID: 1174 Comm: xfce4-terminal Tainted: G           O  3.16.0-4-amd64 #1 Debian 3.16.39-1+deb8u2
+  [  113.992722] Hardware name: innotek GmbH VirtualBox/VirtualBox, BIOS VirtualBox 12/01/2006
+  [  113.992723]  0000000000000000 ffffffff81514c81 ffff88001b636050 0000000000000000
+  [  113.992725]  ffffffff81512859 0000000000000000 ffffffff810d6e5f 0000000000000000
+  [  113.992726]  ffffffff815195fe 0000000000000200 ffffffff81068a23 ffffffff810c43f4
+  [  113.992727] Call Trace:
+  [  113.992732]  [&lt;ffffffff81514c81&gt;] ? dump_stack+0x5d/0x78
+  [  113.992735]  [&lt;ffffffff81512859&gt;] ? dump_header+0x76/0x1e8
+  [  113.992738]  [&lt;ffffffff810d6e5f&gt;] ? smp_call_function_single+0x5f/0xa0
+  [  113.992741]  [&lt;ffffffff815195fe&gt;] ? mutex_lock+0xe/0x2a
+  [  113.992744]  [&lt;ffffffff81068a23&gt;] ? put_online_cpus+0x23/0x80
+  [  113.992746]  [&lt;ffffffff810c43f4&gt;] ? rcu_oom_notify+0xc4/0xe0
+  [  113.992749]  [&lt;ffffffff8115407c&gt;] ? do_try_to_free_pages+0x4ac/0x520
+  [  113.992751]  [&lt;ffffffff81142b3d&gt;] ? oom_kill_process+0x21d/0x370
+  [  113.992753]  [&lt;ffffffff811426fd&gt;] ? find_lock_task_mm+0x3d/0x90
+  [  113.992755]  [&lt;ffffffff811432a3&gt;] ? out_of_memory+0x473/0x4b0
+  [  113.992756]  [&lt;ffffffff8114916f&gt;] ? __alloc_pages_nodemask+0x9ef/0xb50
+  [  113.992760]  [&lt;ffffffff8118866d&gt;] ? alloc_pages_current+0x9d/0x150
+  [  113.992761]  [&lt;ffffffff811418a0&gt;] ? filemap_fault+0x1a0/0x420
+  [  113.992763]  [&lt;ffffffff81167aca&gt;] ? __do_fault+0x3a/0xa0
+  [  113.992765]  [&lt;ffffffff8116a68e&gt;] ? do_read_fault.isra.54+0x4e/0x300
+  [  113.992766]  [&lt;ffffffff8116bebc&gt;] ? handle_mm_fault+0x63c/0x11c0
+  [  113.992769]  [&lt;ffffffff8136d61d&gt;] ? n_tty_read+0x37d/0xb70
+  [  113.992771]  [&lt;ffffffff810582c7&gt;] ? __do_page_fault+0x177/0x4f0
+  [  113.992773]  [&lt;ffffffff8109e9e7&gt;] ? put_prev_entity+0x57/0x350
+  [  113.992776]  [&lt;ffffffff811e60ac&gt;] ? fsnotify+0x23c/0x300
+  [  113.992777]  [&lt;ffffffff8109d7f6&gt;] ? set_next_entity+0x56/0x70
+  [  113.992779]  [&lt;ffffffff811aac74&gt;] ? vfs_write+0x154/0x1f0
+  [  113.992781]  [&lt;ffffffff8151ce68&gt;] ? page_fault+0x28/0x30
+  [  113.992782] Mem-Info:
+  [  113.992783] Node 0 DMA per-cpu:
+  [  113.992784] CPU    0: hi:    0, btch:   1 usd:   0
+  [  113.992785] Node 0 DMA32 per-cpu:
+  [  113.992786] CPU    0: hi:  186, btch:  31 usd:   0
+  [  113.992788] active_anon:11713 inactive_anon:11776 isolated_anon:0
+   active_file:9 inactive_file:40 isolated_file:0
+   unevictable:8 dirty:0 writeback:0 unstable:0
+   free:1182 slab_reclaimable:2875 slab_unreclaimable:3448
+   mapped:2 shmem:1 pagetables:91968 bounce:0
+   free_cma:0
+  [  113.992790] Node 0 DMA free:1984kB min:88kB low:108kB high:132kB active_anon:2228kB inactive_anon:2348kB active_file:0kB inactive_file:4kB unevictable:0kB isolated(anon):0kB isolated(file):0kB present:15992kB managed:15908kB mlocked:0kB dirty:0kB writeback:0kB mapped:0kB shmem:0kB slab_reclaimable:276kB slab_unreclaimable:308kB kernel_stack:80kB pagetables:8292kB unstable:0kB bounce:0kB free_cma:0kB writeback_tmp:0kB pages_scanned:6 all_unreclaimable? yes
+  [  113.992793] lowmem_reserve[]: 0 476 476 476
+  [  113.992795] Node 0 DMA32 free:2744kB min:2744kB low:3428kB high:4116kB active_anon:44624kB inactive_anon:44756kB active_file:36kB inactive_file:156kB unevictable:32kB isolated(anon):0kB isolated(file):0kB present:507840kB managed:490336kB mlocked:32kB dirty:0kB writeback:0kB mapped:8kB shmem:4kB slab_reclaimable:11224kB slab_unreclaimable:13484kB kernel_stack:3344kB pagetables:359580kB unstable:0kB bounce:0kB free_cma:0kB writeback_tmp:0kB pages_scanned:292 all_unreclaimable? yes
+  [  113.992797] lowmem_reserve[]: 0 0 0 0
+  [  113.992799] Node 0 DMA: 0*4kB 0*8kB 0*16kB 0*32kB 1*64kB (R) 1*128kB (R) 1*256kB (R) 1*512kB (R) 1*1024kB (R) 0*2048kB 0*4096kB = 1984kB
+  [  113.992804] Node 0 DMA32: 28*4kB (EMR) 2*8kB (MR) 0*16kB 0*32kB 1*64kB (R) 0*128kB 0*256kB 1*512kB (R) 0*1024kB 1*2048kB (R) 0*4096kB = 2752kB
+  [  113.992809] Node 0 hugepages_total=0 hugepages_free=0 hugepages_surp=0 hugepages_size=2048kB
+  [  113.992810] 245 total pagecache pages
+  [  113.992811] 189 pages in swap cache
+  [  113.992812] Swap cache stats: add 184538, delete 184349, find 953/1452
+  [  113.992813] Free swap  = 0kB
+  [  113.992813] Total swap = 731132kB
+  [  113.992814] 130958 pages RAM
+  [  113.992814] 0 pages HighMem/MovableOnly
+  [  113.992815] 4376 pages reserved
+  [  113.992816] 0 pages hwpoisoned
+  [  113.992816] [ pid ]   uid  tgid total_vm      rss nr_ptes swapents oom_score_adj name
+  [  113.992819] [  151]     0   151    10386        1      21      270         -1000 systemd-udevd
+  [  113.992821] [  153]     0   153     7218        0      19       87             0 systemd-journal
+  [  113.992822] [  402]     0   402     9270        0      22      108             0 rpcbind
+  [  113.992823] [  423]   107   423     9320        2      23      146             0 rpc.statd
+  [  113.992824] [  501]     0   501     5839        0      15       53             0 rpc.idmapd
+  [  113.992826] [  504]     0   504     4756        0      14       45             0 atd
+  [  113.992827] [  507]     0   507     6876        2      18       69             0 cron
+  [  113.992828] [  509]   105   509     8056        2      20       79             0 avahi-daemon
+  [  113.992829] [  510]     0   510    64668        2      28      244             0 rsyslogd
+  [  113.992830] [  511]     0   511    84072        0      68      306             0 ModemManager
+  [  113.992831] [  512]     0   512    89164       21      71      473             0 NetworkManager
+  [  113.992832] [  514]     0   514     1453        0       7       37             0 anacron
+  [  113.992833] [  519]     0   519     7067        0      19      102             0 systemd-logind
+  [  113.992835] [  520]   104   520    10711      109      24      110          -900 dbus-daemon
+  [  113.992836] [  534]   105   534     8025        0      19       64             0 avahi-daemon
+  [  113.992837] [  575]     0   575    98303        2     124     1082             0 libvirtd
+  [  113.992838] [  580]     0   580     1064        2       7       37             0 acpid
+  [  113.992840] [  596]     0   596    69965        2      40      515             0 polkitd
+  [  113.992841] [  598]     0   598     3604        2      12       36             0 agetty
+  [  113.992842] [  938]     0   938    88087        9      40      196             0 lightdm
+  [  113.992843] [  956]     0   956    60686        0      22      106             0 VBoxService
+  [  113.992844] [  970]     0   970    53015      907     103     3248             0 Xorg
+  [  113.992845] [  999]   115   999     8914        1      23      138             0 systemd
+  [  113.992846] [ 1000]   115  1000    13026        0      27      525             0 (sd-pam)
+  [  113.992848] [ 1007]   115  1007     6093        0      16       77             0 dbus-launch
+  [  113.992849] [ 1008]   115  1008    10531        0      24       93             0 dbus-daemon
+  [  113.992850] [ 1010]   115  1010    84388        2      32      156             0 at-spi-bus-laun
+  [  113.992851] [ 1014]   115  1014    10531        2      25       90             0 dbus-daemon
+  [  113.992852] [ 1017]   115  1017    31305        0      31      162             0 at-spi2-registr
+  [  113.992853] [ 1071]     0  1071    58571        2      49      209             0 lightdm
+  [  113.992854] [ 1076]  1000  1076     8914        1      22      138             0 systemd
+  [  113.992855] [ 1077]  1000  1077    13026        0      27      526             0 (sd-pam)
+  [  113.992857] [ 1081]  1000  1081    30912        0      27      122             0 gnome-keyring-d
+  [  113.992858] [ 1083]  1000  1083     1084        1       7       27             0 sh
+  [  113.992859] [ 1114]  1000  1114    12015        0      22       79             0 VBoxClient
+  [  113.992860] [ 1116]  1000  1116    29079        0      26      139             0 VBoxClient
+  [  113.992861] [ 1124]  1000  1124    12015        0      22       80             0 VBoxClient
+  [  113.992862] [ 1126]  1000  1126    12015        2      22       95             0 VBoxClient
+  [  113.992863] [ 1129]  1000  1129    12015        0      22       80             0 VBoxClient
+  [  113.992864] [ 1131]  1000  1131    28565        0      24      112             0 VBoxClient
+  [  113.992866] [ 1133]  1000  1133    12015        1      21       79             0 VBoxClient
+  [  113.992867] [ 1134]  1000  1134    28694        0      24      100             0 VBoxClient
+  [  113.992898] [ 1145]  1000  1145     2675        6       7       79             0 ssh-agent
+  [  113.992932] [ 1148]  1000  1148     6093        0      17       78             0 dbus-launch
+  [  113.992933] [ 1149]  1000  1149    10623        1      25      177             0 dbus-daemon
+  [  113.992934] [ 1159]  1000  1159    79719        0      90      435             0 xfce4-session
+  [  113.992935] [ 1162]  1000  1162     9382        2      21      114             0 xfconfd
+  [  113.992936] [ 1166]  1000  1166     4915       17      14       45             0 gpg-agent
+  [  113.992938] [ 1167]  1000  1167    40154        0      80      522             0 xfwm4
+  [  113.992939] [ 1169]  1000  1169    40554        0      75      359             0 Thunar
+  [  113.992940] [ 1171]  1000  1171    88922        0     109     1021             0 xfce4-panel
+  [  113.992941] [ 1172]  1000  1172    81059        0      87      502             0 xfsettingsd
+  [  113.992942] [ 1173]  1000  1173   110077        0     115     1016             0 xfdesktop
+  [  113.992944] [ 1174]  1000  1174   100852      308      96      730             0 xfce4-terminal
+  [  113.992945] [ 1180]  1000  1180    52462        2      36      177             0 gvfsd
+  [  113.992946] [ 1186]  1000  1186    77235        0      75      793             0 tumblerd
+  [  113.992947] [ 1187]  1000  1187    56701       35      78      326             0 xfce4-power-man
+  [  113.992948] [ 1191]  1000  1191    57290        0      81     2333             0 applet.py
+  [  113.992949] [ 1208]  1000  1208    37270        0      75      385             0 panel-6-systray
+  [  113.992951] [ 1230]  1000  1230     3673        1      13       37             0 gnome-pty-helpe
+  [  113.992952] [ 1247]  1000  1247     6055        2      16      716             0 bash
+  [  113.992953] [ 1379]  1000  1379    39678        0      78      452             0 panel-2-actions
+  [  113.992954] [ 1507]  1000  1507    38227        1      74      301             0 xfce4-power-man
+  [  113.992955] [ 1510]  1000  1510    15138       58      34      106             0 xscreensaver
+  [  113.992957] [ 1514]  1000  1514   112716        0      51      348             0 gvfs-udisks2-vo
+  [  113.992958] [ 1517]  1000  1517    91846        2      85      544             0 pulseaudio
+  [  113.992959] [ 1520]  1000  1520   126131        2     113     1337             0 nm-applet
+  [  113.992960] [ 1521]     0  1521    92424        2      45      291             0 udisksd
+  [  113.992961] [ 1522]   112  1522    42195        0      20       68             0 rtkit-daemon
+  [  113.992962] [ 1525]  1000  1525    87637        2     100      664             0 xfce4-volumed
+  [  113.992964] [ 1527]  1000  1527    84389        2      32      156             0 at-spi-bus-laun
+  [  113.992965] [ 1531]  1000  1531    10531        2      25       92             0 dbus-daemon
+  [  113.992966] [ 1534]  1000  1534    31305        0      29      153             0 at-spi2-registr
+  [  113.992967] [ 1537]  1000  1537    55571        2      74      393             0 polkit-gnome-au
+  [  113.992968] [ 1553]  1000  1553    35034        0      68      283             0 xfce4-notifyd
+  [  113.992969] [ 1571]  1000  1571     1084        0       6       28             0 start-pulseaudi
+  [  113.992971] [ 1572]  1000  1572     4631        0      14       59             0 xprop
+  [  113.992972] [ 1574]  1000  1574   109408        2      45      237             0 gvfsd-trash
+  [  113.992973] [ 1576]  1000  1576    12936       23      30      111             0 gconfd-2
+  [  113.992974] [ 1582]     0  1582    59612        2      46      265             0 upowerd
+  [  113.992975] [ 1596]   106  1596    13828        1      28      165             0 exim4
+  [  113.992977] [ 1643]  1000  1643 45368016    21544   88615   155434             0 teste1
+  [  113.992978] Out of memory: Kill process 1643 (teste1) score 858 or sacrifice child
+  [  113.992980] Killed process 1643 (teste1) total-vm:181472064kB, anon-rss:86176kB, file-rss:0kB
+</pre>
+
+<p>
+No segundo programa, a memória é alocada e é escrita, o que irá modificar o comportamento do sistema de alocação.
+</p>
+
+<pre>  #include &lt;stdio.h&gt;
+  #include &lt;string.h&gt;
+  #include &lt;stdlib.h&gt;
+  
+  int main (void) {
+          int n = 0;
+          char *p;
+  
+          while (1) {
+                  if ((p = malloc(1&lt;&lt;20)) == NULL) {
+                          printf("malloc failure after %d MiB\n", n);
+                          return 0;
+                  }
+                  memset (p, 0, (1&lt;&lt;20));
+                  printf ("got %d MiB\n", ++n);
+          }
+  }
+</pre>
+
+<p>
+O programa consegue alocar apenas pouco mais que 1GB de memória virtual antes de ser finalizado.
+</p>
+
+<pre>  ...
+  got 1021 MiB
+  got 1022 MiB
+  got 1023 MiB
+  got 1024 MiB
+  got 1025 MiB
+  got 1026 MiB
+  got 1027 MiB
+  got 1028 MiB
+  got 1029 MiB
+  Killed
+</pre>
+
+<p>
+No terceiro programa, a memória é alocada e usada posteriormente. Esse é o caso típico de aplicações que utilizam grandes quantidades de memória.
+</p>
+
+<pre>  #include &lt;stdio.h&gt;
+  #include &lt;string.h&gt;
+  #include &lt;stdlib.h&gt;
+  
+  #define N       10000
+  
+  int main (void) {
+          int i, n = 0;
+          char *pp[N];
+  
+          for (n = 0; n &lt; N; n++) {
+                  pp[n] = malloc(1&lt;&lt;20);
+                  if (pp[n] == NULL)
+                          break;
+          }
+          printf("malloc failure after %d MiB\n", n);
+  
+          for (i = 0; i &lt; n; i++) {
+                  memset (pp[i], 0, (1&lt;&lt;20));
+                  printf("%d\n", i+1);
+          }
+  
+          return 0;
+  }
+</pre>
+
+<p>
+Dependendo da versão do kernel utilizado, o comportamento dos programas pode variar. Pode ocorrer uma falha de segmentação ao ser acessada uma porção de memória que o kernel não pode prover, pode ocorrer a invocação do <i>OOM killer</i> e o processo que fez as solicitações foi morto. Pode ocorrer a morte de outros processos não relacionados, ou o kernel pode simplesmente travar.
+</p>
+
+<a name="toc15"></a>
+<h2>7.2. Desligando overcommit</h2>
+
+<p>
+Desde a versão do kernel 2.1.27 o valor de <i>overcommit</i> é configurado por padrão para 0 (sem <i>overcommit</i>) e pode ser mudado para 1 (com <i>overcommit</i>) no arquivo <i>/proc/sys/vm/overcommit_memory</i>. Desde a versão 2.5.30 os valores possíveis são:
+</p>
+
+<ul>
+<li>0 (padrão): utilizar uma heurística pessimista sobre o comprometimento de alocação por <i>malloc()</i>;
+</li><li>1: nunca recusar alocações por <i>malloc()</i>;
+</li><li>2: ser preciso com relação à <i>overcommit</i> - nunca comprometer uma região de memória virtual maior que o tamanho do <i>swap</i> mais uma fração de comprometimento (configurável em <i>/proc/sys/vm/overcommit_ratio</i>) da memória física (padrão é 50).
+</li></ul>
+
+<p>
+Após configurar o parâmetro para 2, os exemplos anteriores executaram sem que fosse necessária a invocação do <i>OOM killer</i>:
+</p>
+
+<pre>  $ echo 2 &gt; /proc/sys/vm/overcommit_memory
+</pre>
+
+<pre>  ...
+  got 25 MiB
+  got 26 MiB
+  got 27 MiB
+  got 28 MiB
+  got 29 MiB
+  got 30 MiB
+  got 31 MiB
+  got 32 MiB
+  got 33 MiB
+  malloc failure after 33 MiB
+</pre>
+
+<p>
+Pode-se ainda modificar a fração de comprometimento (aumentar de 50 para 80%), o que poderá aumentar significativamente a quantidade de memória que pode ser alocada:
+</p>
+
+<pre>  $ echo 80 &gt; /proc/sys/vm/overcommit_ratio
+</pre>
+
+<pre>  ...
+  got 169 MiB
+  got 170 MiB
+  got 171 MiB
+  got 172 MiB
+  got 173 MiB
+  got 174 MiB
+  got 175 MiB
+  got 176 MiB
+  got 177 MiB
+  malloc failure after 177 MiB
+</pre>
+
+<a name="toc16"></a>
+<h2>7.3. Estouro de pilha</h2>
+
+<p>
+Processos utilizam a memória (para dados) tanto da pilha quanto do <i>heap</i>. A memória alocada pela função <i>malloc()</i> é obtida da região de <i>heap</i>. A pilha cresce até o ponto em que não pode mais, e o kernel sinaliza o processo com uma falha de violação e o mesmo é morto. A morte do processo não é pelo mesmo motivo que o ocorrido anteriormente pelo <i>OOM killer</i>, pois o estouro de pilha ocorre por algo que o programa faz a si mesmo (como por exemplo, uma recursão infinita).
+</p>
+<p>
+Cada processo possui um limite "soft" e um limite "hard" sobre o tamanho de sua pilha. O limite "soft" pode ser mudado desde que fique inferior ao limite "hard". O limite "hard" pode ser reduzido, porém apenas o usuário <i>root</i> pode aumentar esse limite.
+</p>
+
+<pre>  $ ulimit -s
+  8192
+  $ ulimit -s 10
+  $ ls
+  Segmentation fault
+  $ ulimit -s 100
+  bash: ulimit: stack size: cannot modify limit: Operation not permitted
+  $ su
+  Segmentation fault
+</pre>
+
+<p>
+Os limites podem ser lidos ou configurados com o uso das funções <i>getrlimit()</i> e <i>setrlimit()</i>:
+</p>
+
+<pre>  /* getstklim.c */
+  #include &lt;stdio.h&gt;
+  #include &lt;sys/resource.h&gt;
+  
+  int main() {
+          struct rlimit rlim;
+  
+          if (getrlimit(RLIMIT_STACK, &amp;rlim))
+                  return 1;
+          printf("stack size: current %ld max: %ld\n",
+                  rlim.rlim_cur, rlim.rlim_max);
+          return 0;
+  }
+</pre>
+
+<p>
+O comando <i>ulimit</i> do bash utiliza KB como parâmetro, e as funções <i>getrlimit()</i> e <i>setrlimit()</i> em bytes:
+</p>
+
+<pre>  $ ulimit -s
+  8192
+  $ ./getstklim
+  stack size: current 8388608 max: -1
+  $ ulimit -s 100
+  $ ./getstklim
+  stack size: current 102400 max: 102400
+  $ su
+  $ ulimit -s unlimited
+  $ ./getstklim
+  stack size: current -1 max: -1
+  
+</pre>
+
+<a name="toc17"></a>
+<h1>8. Atividade</h1>
+
+<p>
+Realize os experimentos desse tutorial em uma distribuição Linux montada com o uso do Buildroot e Qemu.
+</p>
+<p>
+Baseado no material disponível em <a href="https://www.win.tue.nl/~aeb/linux/lk/lk-9.html">https://www.win.tue.nl/~aeb/linux/lk/lk-9.html</a>.
+</p>
+
+<!-- html code generated by txt2tags 2.6 (http://txt2tags.org) -->
+<!-- cmdline: txt2tags 1.1 - buildroot.txt 1.2 - qemu-network.txt 1.3 - iperf.txt 2.1 - kernel_tutorial.txt 2.2 - system_call.txt 2.3 - driver_hello_world.txt 2.4 - iosched.txt 3.1 - ftrace.txt 3.2 - ftrace2.txt 3.3 - trace-cmd_kernelshark.txt 3.4 - sched_low_idle_not_used.txt 4.1 - memory_tools.txt 4.2 - process_segments.txt -->
+
+</body></html>
