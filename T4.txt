@@ -1,0 +1,20 @@
+Descrição
+A gerência de memória de um sistema operacional é um dos subsistemas mais transparentes ao usuário. Em linhas gerais, pouco importam ao usuário os endereços de memória física utilizados ou se uma página sofreu swap, uma vez que esses mecanismos operam de maneira automática.
+
+Dada a variedade de estratégias de gerência de memória, a implementação de um sistema operacional envolve diversas decisões de projeto, com diferentes implicações sobre o comportamento, o desempenho e a utilização dos recursos computacionais.
+
+O trabalho deve iniciar pela execução dos seguintes tutoriais:
+
+Tutorial 4.1: Ferramentas para gerência de memória;
+
+Tutorial 4.2: Memory Management: Process Segments.
+
+A partir dos conhecimentos adquiridos nos tutoriais, dos conceitos abordados na disciplina e de pesquisas complementares, os alunos deverão conduzir uma investigação sobre os mecanismos de gerência de memória do Linux, contrastando-os com os mecanismos empregados em pelo menos um outro sistema operacional, de livre escolha.
+
+O trabalho deverá contemplar uma investigação prática que extrapole os procedimentos apresentados nos tutoriais. Caberá aos alunos definir o que investigar, os procedimentos experimentais e os mecanismos utilizados para obtenção e interpretação dos resultados.
+
+Espera-se que o artigo apresente uma análise crítica e comparativa, relacionando os conceitos teóricos, as decisões de projeto adotadas pelos sistemas operacionais investigados e as evidências obtidas durante a investigação. As diferenças identificadas deverão ser discutidas considerando o contexto e os objetivos de cada sistema operacional.
+
+Trabalhos meramente descritivos, que se limitem à reprodução dos tutoriais ou à enumeração de características dos sistemas operacionais, serão considerados insuficientes.
+
+A delimitação do escopo, a escolha do sistema operacional adicional, a seleção dos aspectos relevantes, a metodologia de investigação, a seleção das fontes bibliográficas e a organização do artigo são de responsabilidade dos alunos. Cabe aos alunos avaliar a confiabilidade, a atualidade e a pertinência das fontes utilizadas.
